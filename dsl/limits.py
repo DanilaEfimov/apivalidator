@@ -11,6 +11,7 @@ __all__ = [
     "with_limits",
     "limit_scope",
     "LIMITS",
+    "REGEX_TIMEOUT",
 ]
 
 
@@ -26,17 +27,17 @@ class Limits:
     request_timeout: int    # in mseconds
 
 
-_MAX_DEPTH = 8
-_MAX_REQUEST_LEN = 1024
-_REGEX_TIMEOUT = 1000
-_REQUEST_TIMEOUT = 2000 + _REGEX_TIMEOUT
+MAX_DEPTH = 8
+MAX_REQUEST_LEN = 1024
+REGEX_TIMEOUT = 1000
+REQUEST_TIMEOUT = 2000 + REGEX_TIMEOUT
 
 # the default limit set. named kwargs (not positional) so that
 # adding a field to Limits cannot silently shift the values
 LIMITS = Limits(
-    max_recurse_depth=_MAX_DEPTH,
-    max_request_len=_MAX_REQUEST_LEN,
-    request_timeout=_REQUEST_TIMEOUT,
+    max_recurse_depth=MAX_DEPTH,
+    max_request_len=MAX_REQUEST_LEN,
+    request_timeout=REQUEST_TIMEOUT,
 )
 
 

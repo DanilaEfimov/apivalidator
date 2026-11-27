@@ -433,7 +433,7 @@ class Operating:
         """
         try:
             pattern = regex.compile(right.value)
-            return Bool(pattern.match(left.value, timeout=1000) is not None)
+            return Bool(pattern.match(left.value, timeout=REGEX_TIMEOUT) is not None)
         except PatternError:
             raise DslComparisonError(f"invalid regular expression: {right.value}") from None
         except TimeoutError:
