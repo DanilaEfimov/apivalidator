@@ -47,7 +47,7 @@ class Command(BaseCommand):
             self.stdout.write(f"created peer with a key {full_key}")
 
         except ValidationError as e:
-            raise CommandError(f"validation error '{e.code}':\n{e.message_dict}")
+            raise CommandError(f"validation error: {e.message_dict}")
         except IntegrityError as e:
             raise CommandError(f"integrity error: {e}")
 
