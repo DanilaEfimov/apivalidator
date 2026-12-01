@@ -4,7 +4,7 @@ from rest_framework.request import Request
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 from apivalidator.peers.models import Peer
-from apivalidator.peers.keys import hash_secret, DUMMY_HASH
+from apivalidator.peers.keys import hash_secret, DUMMY_HASH, SEPARATOR
 
 
 class PeerAuthentication(BaseAuthentication):
@@ -14,7 +14,7 @@ class PeerAuthentication(BaseAuthentication):
     and is used to find the candidate in the db, the secret is compared
     with the stored hash in constant time.
     a missing header gives None (the request stays anonymous),
-    a wrong key always gives the same 401, whatever the reason was
+    a wrong key, an unknown prefix and a revoked peer all give the same 401
     """
 
     ERROR = "Invalid or missing API key"
@@ -66,7 +66,7 @@ class PeerAuthentication(BaseAuthentication):
         :param raw: header value as is
         :return: (prefix, separator, secret)
         """
-        return raw.partition(":")
+        return raw.partition(SEPARATOR)
 
     @staticmethod
     def select_candidate(public: str):
@@ -76,7 +76,7 @@ class PeerAuthentication(BaseAuthentication):
         :param public: public prefix of the key
         :return: the peer, or None if there is no such prefix
         """
-        return Peer.objects.filter(filter=public).first()
+        return Peer.objects.filter(prefix=public).first()
 
     @staticmethod
     def compare_secrets(candidate: Peer, secret: str) -> Peer | None:
