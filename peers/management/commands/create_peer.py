@@ -20,9 +20,18 @@ class Command(BaseCommand):
     help = "Create a peer and generate an API key for it."
 
     def add_arguments(self, parser: CommandParser) -> None:
-        parser.add_argument("who")
+        """
+        :param parser: argparse parser of the command
+        """
+        parser.add_argument("who")  # peer name, validated by Peer.full_clean()
 
     def handle(self, *args: Any, who: str, **options: Any) -> str | None:
+        """
+        creates the peer and prints its api key once.
+        only the hash of the secret is saved
+        :param who: peer name
+        :raises CommandError: if the name is invalid or already taken
+        """
         self.stdout.write(f"started creating a peer named {who}")
 
         try:

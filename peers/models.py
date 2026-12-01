@@ -1,3 +1,7 @@
+"""
+peers: clients of the api, identified by an api key
+"""
+
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models.functions import Lower
@@ -9,6 +13,9 @@ __all__ = [
     "Peer",
 ]
 
+# 1-32 chars, starts and ends with a letter or digit, '.', '_', '-' only in the middle.
+# RegexValidator uses search(), so the anchors are required; \Z (not $) rejects a trailing newline.
+# runs on full_clean() / forms / serializers, not on save()
 validate_peer_name = RegexValidator(
     regex=r"^[a-zA-Z0-9](?:[a-zA-Z0-9._-]{0,30}[a-zA-Z0-9])?\Z",
     message="1-32 chars, starts and ends with a letter or digit; "
@@ -36,15 +43,22 @@ class Peer(models.Model):
     is_anonymous = False
 
     class Meta:
+        """peer names are unique regardless of the case: 'Alice' and 'alice' clash"""
         constraints = [
             models.UniqueConstraint(Lower("name"), name="peer_name_ci_unique"),
         ]
 
     def __str__(self) -> str:
+        """
+        :return: the peer name, used in admin and logs
+        """
         return self.name
 
     @property
     def is_active(self) -> bool:
+        """
+        :return: True if the peer was not revoked, i.e. its key is still valid
+        """
         return self.revoked_at is None
 
     def revoke(self) -> None:
