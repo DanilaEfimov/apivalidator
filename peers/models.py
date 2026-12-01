@@ -1,61 +1,54 @@
-import re
+from django.core.validators import RegexValidator
 from django.db import models
-from django.core.exceptions import ValidationError
-from apivalidator.peers.keys import HASH_HEX_LENGTH
+from django.db.models.functions import Lower
+from django.utils import timezone
 
+from apivalidator.peers.keys import HASH_HEX_LENGTH
 
 __all__ = [
     "Peer",
-    "NameValidator",
 ]
 
-
-class NameValidator:
-
-    # a name is 1-32 chars, starts and ends with a letter or a digit,
-    # and may contain '.', '_' or '-' only between them.
-    # anchors ^/$ are kept for readability, but fullmatch() below
-    # already requires the whole string to match, so they are redundant
-    REGEX: str = "^[a-zA-Z0-9](?:[a-zA-Z0-9._-]{1,30}[a-zA-Z0-9])?$"
-
-    @staticmethod
-    def is_valid_name(name: str) -> bool:
-        """
-        validates a user name against REGEX.
-        the pattern is compiled on every call, which is fine for a single
-        check but wasteful in a loop; compile once at module level if needed
-        :param name: user name
-        :return: True if regex satisfied, False otherwise
-        """
-        pattern = re.compile(NameValidator.REGEX)
-        return re.fullmatch(pattern, name) is not None
-
-
-def is_valid_user_name(name: str) -> None:
-    if not NameValidator.is_valid_name(name):
-        raise ValidationError(
-        "a name is 1-32 chars, starts and ends with a letter or a digit,"
-                "and may contain '.', '_' or '-' only between them."
-                "anchors ^/$ are kept for readability, but fullmatch() below"
-                "already requires the whole string to match, so they are redundant",
-                params={"value": name},
-            )
+validate_peer_name = RegexValidator(
+    regex=r"^[a-zA-Z0-9](?:[a-zA-Z0-9._-]{0,30}[a-zA-Z0-9])?\Z",
+    message="1-32 chars, starts and ends with a letter or digit; "
+            "'.', '_' and '-' allowed only in the middle.",
+    code="invalid_peer_name",
+)
 
 
 class Peer(models.Model):
     """
-    peer model.
-    frozen, so a peer identity cannot be mutated after it was created:
-    the name and the key material are immutable by design,
-    revocation is expressed by revoked_at, not by editing the record
+    a client of the api, identified by an api key.
+    name and key material are not meant to change after creation;
+    revocation is expressed by revoked_at, not by editing the record.
+    the name is unique case-insensitively (see Meta.constraints)
     """
-    name = models.CharField(max_length=32, unique=True, validators=[is_valid_user_name])   # unique, constant
-    hash = models.CharField(max_length=HASH_HEX_LENGTH)   # api-key hash
-    prefix = models.CharField(max_length=16, unique=True, db_index=True) # public key prefix
+
+    name = models.CharField(max_length=32, validators=[validate_peer_name])
+    hash = models.CharField(max_length=HASH_HEX_LENGTH)  # hash of the key secret
+    prefix = models.CharField(max_length=16, unique=True)  # public key prefix
     created_at = models.DateTimeField(auto_now_add=True)
-    revoked_at = models.DateTimeField(null=True, blank=True)    # None by default means an active peer
+    revoked_at = models.DateTimeField(null=True, blank=True)  # None means an active peer
+
+    # DRF permission classes read these from request.user
+    is_authenticated = True
+    is_anonymous = False
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(Lower("name"), name="peer_name_ci_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
 
     @property
     def is_active(self) -> bool:
         return self.revoked_at is None
 
+    def revoke(self) -> None:
+        """marks the peer as revoked; repeated calls keep the first revocation time"""
+        if self.revoked_at is None:     # type: ignore[unreachable-code]
+            self.revoked_at = timezone.now()
+            self.save(update_fields=["revoked_at"])

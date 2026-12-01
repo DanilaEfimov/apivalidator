@@ -4,7 +4,7 @@ from rest_framework.request import Request
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 from apivalidator.peers.models import Peer
-from apivalidator.peers.keys import *
+from apivalidator.peers.keys import hash_secret, DUMMY_HASH
 
 
 class PeerAuthentication(BaseAuthentication):
@@ -51,15 +51,14 @@ class PeerAuthentication(BaseAuthentication):
             raise AuthenticationFailed(self.ERROR)
 
         peer = self.compare_secrets(candidate, secret)
-        if peer is None:
+        if peer is None or not candidate.is_active:
             # wrong secret: same error as for an unknown prefix
-            _ = hmac.compare_digest(hash_secret(secret), DUMMY_HASH)
             raise AuthenticationFailed(self.ERROR)
 
         return peer, None
 
     @staticmethod
-    def select_parts(raw: str) -> Tuple[str, ...]:
+    def select_parts(raw: str) -> Tuple[str, str, str]:
         """
         splits the raw key by the first ':' into prefix and secret.
         if there is no ':' the prefix is the whole string and the secret is empty,
