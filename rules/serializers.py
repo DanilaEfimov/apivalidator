@@ -37,3 +37,23 @@ class RuleSerializer(serializers.ModelSerializer):
                 message += f" (line {verdict.line}, column {verdict.column})"
             raise serializers.ValidationError(message)
         return value
+
+    def validate(self, attrs: dict) -> dict:
+        """
+        object-level validation: runs after every single field has passed its own checks.
+        drf cannot see the case-insensitive db constraint (Lower), so the duplicate
+        check is done here, to answer 400 instead of failing with IntegrityError (500)
+        """
+        name = attrs.get("name")
+        if name is None:
+            return attrs
+
+        creator = self.context["request"].user
+        same_name = RuleModel.objects.filter(creator=creator, name__iexact=name)    # iexact - insensetive exact
+        if self.instance is not None:    # instance is the first given arg to serializer
+            same_name = same_name.exclude(pk=self.instance.pk)
+
+        if same_name.exists():  # page 400
+            raise serializers.ValidationError({"name": "a rule with this name already exists"})
+        return attrs
+
