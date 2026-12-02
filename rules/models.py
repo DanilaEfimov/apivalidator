@@ -23,11 +23,6 @@ validate_rule_name = RegexValidator(
     code="invalid_rule_name",
 )
 
-# presumption: one rule per request, so a rule may take up to this share of the request length.
-# the rest is left for the other request fields (target, dry_run, request data to check).
-RULE_LEN_FACTOR = 0.5
-MAX_RULE_LEN = int(LIMITS.max_request_len * RULE_LEN_FACTOR)
-
 
 class Rule(models.Model):
     """
@@ -38,7 +33,7 @@ class Rule(models.Model):
 
     name = models.CharField(max_length=64, validators=[validate_rule_name])
     creator = models.ForeignKey("peers.Peer", on_delete=models.CASCADE, related_name="rules")
-    source = models.CharField(max_length=MAX_RULE_LEN)  # raw dsl text, parsed by dsl.parse()
+    source = models.CharField(max_length=LIMITS.max_rule_len)  # raw dsl text, parsed by dsl.parse()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)  # inactive rules are skipped by checks

@@ -25,10 +25,15 @@ class Limits:
     max_recurse_depth: int  # in levels
     max_request_len: int    # in chars
     request_timeout: int    # in mseconds
+    max_rule_len: int       # in chars
 
 
 MAX_DEPTH = 8
 MAX_REQUEST_LEN = 1024
+# presumption: one rule per request, so a rule may take up to this share of the request length.
+# the rest is left for the other request fields (target, dry_run, request data to check).
+RULE_LEN_FACTOR = 0.5
+MAX_RULE_LEN = int(MAX_REQUEST_LEN * RULE_LEN_FACTOR)
 REGEX_TIMEOUT = 1000
 REQUEST_TIMEOUT = 2000 + REGEX_TIMEOUT
 
@@ -38,6 +43,7 @@ LIMITS = Limits(
     max_recurse_depth=MAX_DEPTH,
     max_request_len=MAX_REQUEST_LEN,
     request_timeout=REQUEST_TIMEOUT,
+    max_rule_len=MAX_RULE_LEN,
 )
 
 
