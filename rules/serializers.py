@@ -32,7 +32,8 @@ class RuleSerializer(serializers.ModelSerializer):
         """
         verdict = SourceChecker.check(value)
         if not verdict.is_valid:
-            raise serializers.ValidationError(
-                {"message": verdict.what, "line": verdict.line, "column": verdict.column}
-            )
+            message = verdict.what
+            if verdict.line is not None:
+                message += f" (line {verdict.line}, column {verdict.column})"
+            raise serializers.ValidationError(message)
         return value

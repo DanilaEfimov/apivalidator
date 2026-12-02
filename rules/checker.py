@@ -45,4 +45,4 @@ class SourceChecker:
         except LimitError as e:
             return Verdict(what=e.message)
 
-        return Verdict(is_valid=True, rule=rule, what="OK")
+        return Verdict(is_valid=True, rule=rule, what="")
