@@ -8,7 +8,9 @@ ALLOWED_HOSTS = []
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "rest_framework",
     "apivalidator.peers",
+    "apivalidator.rules",
 ]
 
 DATABASES = {
