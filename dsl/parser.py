@@ -194,7 +194,10 @@ class ASTBuilder(Transformer):
         """
         token = children[0]
         raw = str(token)
-        value = ast.literal_eval(raw)
+        try:
+            value = ast.literal_eval(raw)
+        except (SyntaxError, ValueError) as e:
+            raise DslSyntaxError("invalid string literal", token.line, token.column) from e
         return String(value=value)
 
     @staticmethod
@@ -273,6 +276,7 @@ def parse(text: str) -> Rule:
     """
     try:
         tree = _PARSER.parse(text)
+        return ASTBuilder().transform(tree)
     except UnexpectedInput as e:
         raise _to_syntax_error(e, text) from None
     except VisitError as e:
@@ -282,8 +286,6 @@ def parse(text: str) -> Rule:
         raise DslSyntaxError("invalid construct in rule") from e.orig_exc
     except RecursionError:
         raise DslSyntaxError("rule is nested too deeply") from None
-    return ASTBuilder().transform(tree)
-
 
 def _to_syntax_error(e: UnexpectedInput, text: str) -> DslSyntaxError:
     if isinstance(e, UnexpectedEOF):
