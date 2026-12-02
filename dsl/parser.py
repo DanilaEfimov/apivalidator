@@ -12,6 +12,8 @@ from lark import (
     Transformer, Lark, UnexpectedInput, UnexpectedCharacters,
     UnexpectedEOF, UnexpectedToken
 )
+from lark.exceptions import VisitError
+
 from apivalidator.dsl.dslast import *
 from apivalidator.dsl.grammar import *
 
@@ -273,6 +275,13 @@ def parse(text: str) -> Rule:
         tree = _PARSER.parse(text)
     except UnexpectedInput as e:
         raise _to_syntax_error(e, text) from None
+    except VisitError as e:
+        # lark wraps everything raised inside ASTBuilder methods
+        if isinstance(e.orig_exc, DslSyntaxError):
+            raise e.orig_exc from None
+        raise DslSyntaxError("invalid construct in rule") from e.orig_exc
+    except RecursionError:
+        raise DslSyntaxError("rule is nested too deeply") from None
     return ASTBuilder().transform(tree)
 
 
