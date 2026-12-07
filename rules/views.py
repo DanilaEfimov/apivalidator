@@ -1,30 +1,33 @@
-import json
+from rest_framework import permissions, viewsets
 
-from django.views import View
-from django.http.request import HttpRequest
-from django.http.response import HttpResponse
-from rest_framework import status
+from apivalidator.rules.models import Rule as RuleModel
+from apivalidator.rules.serializers import RuleSerializer
+
+__all__ = [
+    "RuleViewSet",
+]
 
 
-class RuleView(View):
+class RuleViewSet(viewsets.ModelViewSet):
+    """
+    crud over /rules for the authenticated peer: list, create, retrieve,
+    update, partial_update, destroy (all provided by ModelViewSet).
     """
 
-    """
+    serializer_class = RuleSerializer
+    permission_classes = [permissions.IsAuthenticated]
 
-    def get(self, requets: HttpRequest) -> HttpResponse:
+    def get_queryset(self):
         """
+        the visibility scope of the caller: only the rules they created.
+        :return: queryset of the caller's rules, ordered for stable pagination
+        """
+        return RuleModel.objects.filter(creator=self.request.user).order_by("id")
 
-        :param requets:
-        :return:
+    def perform_create(self, serializer):
         """
-        return HttpResponse({"hello, rule view get"}, status=status.HTTP_200_OK)
-
-    def post(self, request: HttpRequest) -> HttpResponse:
+        called by create() after the client data has passed validation.
+        :param serializer: validated RuleSerializer built by create()
+        :return: None, the saved rule is available as serializer.instance
         """
-
-        :param request:
-        :return:
-        """
-        data = json.loads(request.body)
-        print(data)
-        return HttpResponse(json.dumps(data), content_type="application/json")
+        serializer.save(creator=self.request.user)

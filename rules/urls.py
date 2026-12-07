@@ -1,13 +1,9 @@
-from http.client import HTTPResponse
+from rest_framework.routers import DefaultRouter
 
-from django.urls import path, include
-from django.http.response import HttpResponse
+from apivalidator.rules.views import RuleViewSet
 
-from apivalidator.rules.views import RuleView
 
-app_name = "rules"
+router = DefaultRouter(trailing_slash=False)
+router.register("rules", RuleViewSet, basename="rule")
 
-urlpatterns = [
-    path("", lambda request: HttpResponse("Hello, http!")),
-    path("new/", RuleView.as_view()),
-]
+urlpatterns = router.urls
