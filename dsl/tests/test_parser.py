@@ -537,22 +537,15 @@ _LITERAL_EVAL = ("ASTBuilder.string uses ast.literal_eval, which is stricter tha
 
 
 @pytest.mark.parametrize("text", [
-    pytest.param(r'r := p: path == "\x"', id="truncated-hex-escape",
-                 marks=pytest.mark.xfail(strict=True, reason=_LITERAL_EVAL)),
-    pytest.param(r'r := p: path == "\u12"', id="truncated-unicode-escape",
-                 marks=pytest.mark.xfail(strict=True, reason=_LITERAL_EVAL)),
-    pytest.param('r := p: path == "a\nb"', id="raw-newline-in-string",
-                 marks=pytest.mark.xfail(strict=True, reason=_LITERAL_EVAL)),
-    pytest.param("r := p: " + "not " * 5000 + "exists(query)", id="not-x5000",
-                 marks=pytest.mark.xfail(strict=True, reason=(
-                     "ASTBuilder is a recursive Transformer, deep trees raise RecursionError; "
-                     "lark.visitors.Transformer_NonRecursive is a drop-in base class"))),
+    pytest.param(r'r := p: path == "\x"', id="truncated-hex-escape"),
+    pytest.param(r'r := p: path == "\u12"', id="truncated-unicode-escape"),
+    pytest.param('r := p: path == "a\nb"', id="raw-newline-in-string"),
+    pytest.param("r := p: " + "not " * 5000 + "exists(query)", id="not-x5000"),
     pytest.param("r := p: method == 1", id="sanity-valid-input"),
 ])
 def test_bad_input_never_leaks_foreign_exceptions(text):
     """the result is either a Rule or a DslSyntaxError, never VisitError / RecursionError"""
     assert isinstance(parse_or_syntax_error(text), (Rule, DslSyntaxError))
-
 
 @pytest.mark.xfail(strict=True, reason=(
     "ast.literal_eval warns about escapes it does not know ('\\d', '\\.'): "

@@ -1,7 +1,5 @@
 """
 tests for the DSL evaluator (parser -> AST -> Evaluator.evaluate).
-limits (limits.py) are not covered yet.
-
 run from the project root:  python -m pytest tests -v
 """
 import dataclasses
