@@ -17,8 +17,8 @@ class RuleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RuleModel
-        fields = ["name", "source", "is_active", "created_at", "updated_at"]
-        read_only_fields = ["created_at", "updated_at"]
+        fields = ["name", "source", "is_active", "created_at", "updated_at", "id"]
+        read_only_fields = ["created_at", "updated_at", "id"]
 
     @staticmethod
     def validate_source(value: str) -> str:
