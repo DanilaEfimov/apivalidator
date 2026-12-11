@@ -5,3 +5,5 @@ lark>=1.2
 psycopg[binary]>=3.2
 gunicorn>=23.0
 python-dotenv>=1.0
+regex>=2024.0
+h11>=0.14
