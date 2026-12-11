@@ -32,7 +32,7 @@ class Peer(models.Model):
     the name is unique case-insensitively (see Meta.constraints)
     """
 
-    name = models.CharField(max_length=32, validators=[validate_peer_name])
+    name = models.CharField(max_length=32, validators=[validate_peer_name], primary_key=True)
     hash = models.CharField(max_length=HASH_HEX_LENGTH)  # hash of the key secret
     prefix = models.CharField(max_length=16, unique=True)  # public key prefix
     created_at = models.DateTimeField(auto_now_add=True)
