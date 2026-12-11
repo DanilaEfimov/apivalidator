@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "apivalidator.peers",
     "apivalidator.rules",
+    "apivalidator.checks",
 ]
 
 TEMPLATES = [
