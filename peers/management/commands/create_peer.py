@@ -5,8 +5,7 @@ from django.core.management import CommandParser
 from django.core.management.base import BaseCommand, CommandError
 from django.db.utils import IntegrityError
 
-from apivalidator.peers.models import Peer
-from apivalidator.peers.keys import generate_api_key, hash_secret
+from apivalidator.peers.services import create_peer
 
 
 class Command(BaseCommand):
@@ -32,24 +31,14 @@ class Command(BaseCommand):
         :param who: peer name
         :raises CommandError: if the name is invalid or already taken
         """
-        self.stdout.write(f"started creating a peer named {who}")
-
         try:
-            full_key, prefix, secret = generate_api_key()
-            peer = Peer(
-                prefix=prefix,
-                name=who,
-                hash=hash_secret(secret),
-            )
-            peer.full_clean()
-            peer.save()
-
-            self.stdout.write(f"created peer with a key {full_key}")
-
+            peer, full_key = create_peer(who)
         except ValidationError as e:
             raise CommandError(f"validation error: {e.message_dict}")
         except IntegrityError as e:
             raise CommandError(f"integrity error: {e}")
+
+        self.stdout.write(f"created peer with a key {full_key}")
 
         success = self.style.SUCCESS(f"the peer '{who}' created successfully")
         self.stdout.write(success)

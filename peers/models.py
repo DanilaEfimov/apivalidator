@@ -11,6 +11,7 @@ from apivalidator.peers.keys import HASH_HEX_LENGTH
 
 __all__ = [
     "Peer",
+    "validate_peer_name",
 ]
 
 # 1-32 chars, starts and ends with a letter or digit, '.', '_', '-' only in the middle.
