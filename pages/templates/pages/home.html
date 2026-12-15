@@ -1,0 +1,152 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIValidator — API Access Management</title>
+
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+
+    <header class="home-header">
+        <a href="/" class="home-logo">
+            <span class="brand-mark">A</span>
+            <span class="brand-name">API<span>VALIDATOR</span></span>
+        </a>
+
+        <nav class="home-nav">
+            <a href="#about">ABOUT</a>
+            <a href="#workflow">HOW IT WORKS</a>
+            <a href="{% url 'peer-register' %}" class="nav-cta">
+                GET STARTED <span>↗</span>
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" id="about">
+            <div class="hero-content">
+                <p class="eyebrow">
+                    <span class="status-dot"></span>
+                    API ACCESS MANAGEMENT SYSTEM
+                </p>
+
+                <h1>
+                    CONTROL<br>
+                    YOUR <span>API.</span>
+                </h1>
+
+                <p class="hero-description">
+                    A lightweight API access management system.
+                    Register your client, obtain an API key,
+                    and manage trusted devices.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{% url 'peer-register' %}" class="button">
+                        CREATE YOUR PEER <span>→</span>
+                    </a>
+                    <a href="#workflow" class="secondary-link">
+                        LEARN MORE ↓
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-aside">
+                <div class="system-card">
+                    <div class="system-card-header">
+                        <span>SYSTEM OVERVIEW</span>
+                        <span class="system-indicator">● ONLINE</span>
+                    </div>
+
+                    <div class="system-card-body">
+                        <div class="system-line">
+                            <span>IDENTITY</span>
+                            <strong>PEER</strong>
+                        </div>
+                        <div class="system-line">
+                            <span>AUTHENTICATION</span>
+                            <strong>API KEY</strong>
+                        </div>
+                        <div class="system-line">
+                            <span>DEVICE ACCESS</span>
+                            <strong>TRUST-BASED</strong>
+                        </div>
+                        <div class="system-line">
+                            <span>PROTOCOL</span>
+                            <strong>HTTP / HTTPS</strong>
+                        </div>
+                    </div>
+
+                    <div class="system-card-footer">
+                        <span>APIVALIDATOR CORE</span>
+                        <span>v0.1 / MVP</span>
+                    </div>
+                </div>
+
+                <div class="hero-index">01 — ACCESS CONTROL</div>
+            </div>
+        </section>
+
+        <section class="workflow" id="workflow">
+            <div class="section-heading">
+                <p class="eyebrow">GETTING STARTED / 001</p>
+                <h2>THREE STEPS.<br><span>ONE API KEY.</span></h2>
+            </div>
+
+            <div class="workflow-grid">
+                <article class="workflow-item">
+                    <span class="step-number">01</span>
+                    <h3>REGISTER</h3>
+                    <p>
+                        Create your Peer identity.
+                        No unnecessary account setup.
+                    </p>
+                </article>
+
+                <article class="workflow-item">
+                    <span class="step-number">02</span>
+                    <h3>GET YOUR KEY</h3>
+                    <p>
+                        Receive your unique API key.
+                        Store it securely — it is shown only once.
+                    </p>
+                </article>
+
+                <article class="workflow-item">
+                    <span class="step-number">03</span>
+                    <h3>MAKE REQUESTS</h3>
+                    <p>
+                        Authenticate your requests and
+                        interact with the API.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="device-section">
+            <div>
+                <p class="eyebrow">ADDITIONAL SECURITY / 002</p>
+                <h2>YOUR DEVICES.<br><span>YOUR RULES.</span></h2>
+            </div>
+
+            <p class="device-description">
+                Manage trusted browsers and devices.
+                Approve new devices through an existing
+                trusted client and retain control over access.
+            </p>
+        </section>
+    </main>
+
+    <footer class="home-footer">
+        <span>APIVALIDATOR</span>
+        <span>IDENTITY & ACCESS MANAGEMENT</span>
+        <span>© 2026</span>
+    </footer>
+
+</body>
+</html>

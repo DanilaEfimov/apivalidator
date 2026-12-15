@@ -1,8 +1,8 @@
-from django import views
+from django.views.generic import TemplateView
 
 
-class HomeView(views.View):
+class HomeView(TemplateView):
     """
 
     """
-    ...
+    template_name = "pages/home.html"
