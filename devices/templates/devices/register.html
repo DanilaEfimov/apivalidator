@@ -1,0 +1,59 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIValidator — Device registration</title>
+
+    <link rel="stylesheet" href="{% static 'devices/css/main.css' %}">
+    <script src="{% static 'devices/js/browser_secret.js' %}" defer></script>
+</head>
+
+<body>
+    <main class="container">
+        <header class="brand">
+            <div class="brand-name">
+                API<span class="brand-mark">VALIDATOR</span>
+            </div>
+        </header>
+
+        <section>
+            <div class="eyebrow">01 / Device authorization</div>
+
+            <h1>Register<br>a new device.</h1>
+
+            <p class="description">
+                Enter a name for this device to begin the registration
+                process. You will receive a confirmation code
+                to authorize it.
+            </p>
+
+            <form id="registration-form" method="post">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div>
+                    {{ form.device_name.label_tag }}
+                    {{ form.device_name }}
+                    {{ form.device_name.errors }}
+                </div>
+
+                {{ form.browser_secret }}
+                {{ form.browser_secret.errors }}
+
+                <button type="submit">
+                    Initialize registration
+                </button>
+            </form>
+        </section>
+
+        <footer class="footer">
+            APIVALIDATOR / DEVICE MANAGEMENT
+        </footer>
+    </main>
+</body>
+</html>

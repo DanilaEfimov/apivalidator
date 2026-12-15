@@ -1,0 +1,204 @@
+
+:root {
+    --background: #0B0B0D;
+    --surface: #1A1A1F;
+    --accent: #E32636;
+    --text: #E8E8EA;
+    --muted: #85858D;
+    --border: #303036;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+
+    background: var(--background);
+    color: var(--text);
+
+    font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.brand {
+    margin-bottom: 48px;
+}
+
+.brand-name {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.brand-mark {
+    color: var(--accent);
+}
+
+.eyebrow {
+    margin-bottom: 12px;
+    color: var(--accent);
+    font-family: monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0 0 14px;
+    font-size: clamp(30px, 7vw, 40px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.description {
+    margin-bottom: 36px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+form p {
+    margin: 0;
+}
+
+label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+input:not([type="hidden"]) {
+    width: 100%;
+    padding: 15px 16px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+
+    color: var(--text);
+    font-size: 14px;
+
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+input:focus {
+    border-color: var(--accent);
+}
+
+input::placeholder {
+    color: var(--muted);
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+
+    background: var(--accent);
+    border: none;
+    border-radius: 3px;
+
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: #FF3345;
+}
+
+button:active {
+    background: #B91D2A;
+}
+
+.footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+
+    color: var(--muted);
+    font-family: monospace;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.errorlist {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--accent);
+    font-size: 12px;
+}
+
+
+.confirmation-card {
+    padding: 28px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+}
+
+.confirmation-label {
+    color: var(--muted);
+    font-family: monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+.confirmation-code {
+    margin: 20px 0;
+    color: var(--accent);
+    font-family: monospace;
+    font-size: clamp(36px, 10vw, 48px);
+    font-weight: 800;
+    letter-spacing: 10px;
+    text-align: center;
+}
+
+.request-id {
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-family: monospace;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+button:disabled {
+    background: var(--muted);
+    cursor: not-allowed;
+}
+
+#redeem-message {
+    margin-top: 16px;
+    min-height: 20px;
+    overflow-wrap: anywhere;
+}

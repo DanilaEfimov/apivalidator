@@ -1,0 +1,70 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIValidator — Confirmation</title>
+
+    <link rel="stylesheet" href="{% static 'devices/css/main.css' %}">
+    <script src="{% static 'devices/js/browser_secret.js' %}" defer></script>
+</head>
+
+<body>
+    <main class="container">
+        <header class="brand">
+            <div class="brand-name">
+                API<span class="brand-mark">VALIDATOR</span>
+            </div>
+        </header>
+
+        <section>
+            <div class="eyebrow">02 / Device authorization</div>
+
+            <h1>Awaiting<br>confirmation.</h1>
+
+            <p class="description">
+                Your device registration request has been created.
+                Enter the following confirmation code in an already
+                trusted client.
+            </p>
+
+            <div class="confirmation-card">
+                <div class="confirmation-label">
+                    CONFIRMATION CODE
+                </div>
+
+                <div class="confirmation-code">
+                    {{ confirmation_code }}
+                </div>
+
+                <div class="request-id">
+                    REQUEST ID: {{ request_id }}
+                </div>
+            </div>
+
+            <p class="description">
+                After approving this request on an already trusted
+                device, complete the registration below.
+            </p>
+
+            <button
+                id="redeem-session"
+                type="button"
+                data-request-id="{{ request_id }}"
+                data-redeem-url="{% url 'device-redeem' %}"
+            >
+                Complete registration
+            </button>
+
+            <p id="redeem-message" class="description" aria-live="polite"></p>
+        </section>
+
+        <footer class="footer">
+            APIVALIDATOR / DEVICE MANAGEMENT
+        </footer>
+    </main>
+</body>
+</html>
