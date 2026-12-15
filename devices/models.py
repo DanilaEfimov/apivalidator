@@ -43,5 +43,6 @@ class TrustRequest(models.Model):
     device_id = models.UUIDField(default=uuid.uuid4, editable=False)
     device_name = models.CharField(max_length=32, validators=[validate_device_name])
     confirmation_code_hash = models.CharField(max_length=64)
+    browser_secret_hash = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True)
     approved_at = models.DateTimeField(null=True, blank=True)
