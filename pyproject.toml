@@ -1,7 +1,7 @@
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "apivalidator.config.settings"
 python_files = ["test_*.py"]
-testpaths = ["dsl", "peers", "rules", "checks", "analytics"]
+testpaths = ["dsl", "peers", "rules", "checks", "analytics", "devices"]
 pythonpath = ["."]
 
 [tool.ruff]
