@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "apivalidator.rules",
     "apivalidator.checks",
     "apivalidator.devices",
+    "apivalidator.pages",
 ]
 
 TEMPLATES = [
