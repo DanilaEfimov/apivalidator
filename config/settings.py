@@ -12,14 +12,18 @@ USE_TZ = True
 ALLOWED_HOSTS = []
 
 ROOT_URLCONF = "apivalidator.config.urls"
+STATIC_URL = "/static/"
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "django.contrib.staticfiles",
+    "django.contrib.sessions",
     "rest_framework",
     "apivalidator.peers",
     "apivalidator.rules",
     "apivalidator.checks",
+    "apivalidator.devices",
 ]
 
 TEMPLATES = [
@@ -33,6 +37,14 @@ TEMPLATES = [
     }
 ]
 
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+]
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -43,6 +55,7 @@ DATABASES = {
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "apivalidator.peers.authentication.PeerAuthentication",
+        "apivalidator.devices.authentication.DeviceSessionAuthentication",
     ],
 }
 
