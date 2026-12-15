@@ -46,3 +46,4 @@ class TrustRequest(models.Model):
     browser_secret_hash = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True)
     approved_at = models.DateTimeField(null=True, blank=True)
+    session_issued_at = models.DateTimeField(null=True, blank=True)

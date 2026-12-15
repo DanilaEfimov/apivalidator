@@ -15,3 +15,11 @@ class TrustRequestApproveSerializer(serializers.Serializer):
     """
     request_id = serializers.UUIDField()
     confirmation_code = serializers.CharField()
+
+
+class SessionRedeemSerializer(serializers.Serializer):
+    """
+
+    """
+    request_id = serializers.UUIDField()
+    browser_secret = serializers.CharField()
