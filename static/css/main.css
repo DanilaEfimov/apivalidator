@@ -595,3 +595,14 @@ button:disabled {
         padding: 24px;
     }
 }
+
+.home-nav .nav-login {
+    color: var(--text);
+    padding: 12px 16px;
+    border: 1px solid transparent;
+}
+
+.home-nav .nav-login:hover {
+    color: var(--accent);
+    border-color: var(--border);
+}
