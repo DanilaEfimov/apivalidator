@@ -1,0 +1,69 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | APIValidator</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <main class="container">
+
+        <header class="brand">
+            API<span class="brand-mark">VALIDATOR</span>
+        </header>
+
+        <section class="content">
+            <p class="eyebrow">01 / Account registration</p>
+
+            <h1>
+                Create<br>
+                your peer.
+            </h1>
+
+            <p class="description">
+                Register a new peer to access the APIValidator
+                ecosystem. Your API key will be generated once
+                and displayed after registration.
+            </p>
+
+            <form method="post" class="registration-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="{{ form.name.id_for_label }}">
+                        Peer name
+                    </label>
+
+                    {{ form.name }}
+
+                    {% if form.name.errors %}
+                        <div class="field-error">
+                            {{ form.name.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="field-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="button">
+                    Initialize registration
+                    <span aria-hidden="true">→</span>
+                </button>
+            </form>
+        </section>
+
+        <footer class="footer">
+            APIVALIDATOR / IDENTITY MANAGEMENT
+        </footer>
+
+    </main>
+</body>
+</html>

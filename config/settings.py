@@ -12,7 +12,11 @@ USE_TZ = True
 ALLOWED_HOSTS = []
 
 ROOT_URLCONF = "apivalidator.config.urls"
+
 STATIC_URL = "/static/"
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",

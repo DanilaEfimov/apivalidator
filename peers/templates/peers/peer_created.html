@@ -1,0 +1,56 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peer created | APIValidator</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <main class="container">
+
+        <header class="brand">
+            API<span class="brand-mark">VALIDATOR</span>
+        </header>
+
+        <section class="content">
+            <p class="eyebrow">02 / Account registration</p>
+
+            <h1>
+                Peer<br>
+                created.
+            </h1>
+
+            <p class="description">
+                Your peer has been successfully registered.
+                Store the API key securely before leaving
+                this page.
+            </p>
+
+            <div class="confirmation-card">
+                <p class="eyebrow">Your API key</p>
+
+                <code class="api-key">{{ api_key }}</code>
+
+                <p class="warning">
+                    This key will not be displayed again.
+                    Only its hash is stored on our servers.
+                </p>
+            </div>
+
+            <a href="/" class="button button-link">
+                Continue
+                <span aria-hidden="true">→</span>
+            </a>
+        </section>
+
+        <footer class="footer">
+            APIVALIDATOR / IDENTITY MANAGEMENT
+        </footer>
+
+    </main>
+</body>
+</html>
