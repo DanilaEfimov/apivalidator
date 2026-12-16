@@ -60,6 +60,11 @@ REST_FRAMEWORK = {
         "apivalidator.peers.authentication.PeerAuthentication",
         "apivalidator.devices.authentication.DeviceSessionAuthentication",
     ],
+    "DEFAULT_THROTTLE_RATES": {
+        "checks": "60/min",
+        "playground": "20/min",
+        "rules": "30/min",
+    },
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
