@@ -52,5 +52,17 @@ class RulesView(TemplateView):
     def dispatch(self, request, *args, **kwargs):
         if not has_active_session(request):
             return redirect("login")
+        return super().dispatch(request, *args, **kwargs)
 
+
+class PlaygroundView(TemplateView):
+    """
+    Display the rules playground page.
+    """
+
+    template_name = "pages/playground.html"
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any):
+        if not has_active_session(request):
+            return redirect("login")
         return super().dispatch(request, *args, **kwargs)

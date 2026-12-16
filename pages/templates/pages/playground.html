@@ -1,0 +1,123 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIValidator — Playground</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/playground.css' %}">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h2>APIValidator</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'rules-page' %}">Rules</a>
+            <a href="{% url 'playground-page' %}" class="active">Playground</a>
+        </nav>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Playground</h1>
+                <p>Experiment with DSL rules and HTTP requests.</p>
+            </div>
+        </header>
+
+        <section class="playground-content">
+
+            <form id="playground-form">
+
+                {% csrf_token %}
+
+                <div class="playground-editors">
+
+                    <section class="playground-panel">
+                        <div class="panel-header">
+                            <h2>DSL rule</h2>
+                            <p>Write the validation rule you want to test.</p>
+                        </div>
+
+                        <textarea
+                            id="rule-source"
+                            name="source"
+                            spellcheck="false"
+                            autocomplete="off"
+                            placeholder='only_get := p: method == "GET"'
+                            required
+                        ></textarea>
+                    </section>
+
+                    <section class="playground-panel">
+                        <div class="panel-header">
+                            <h2>HTTP request</h2>
+                            <p>Write the raw HTTP/1.1 request to validate.</p>
+                        </div>
+
+                        <textarea
+                            id="http-request"
+                            name="request"
+                            spellcheck="false"
+                            autocomplete="off"
+                            placeholder="GET /api/users HTTP/1.1&#10;Host: example.com&#10;Accept: application/json"
+                            required
+                        ></textarea>
+                    </section>
+
+                </div>
+
+                <div class="playground-actions">
+                    <button id="run-button" type="submit">
+                        Run validation
+                    </button>
+
+                    <span id="request-status" role="status"></span>
+                </div>
+
+            </form>
+
+            <section class="playground-panel result-panel">
+                <div class="panel-header">
+                    <h2>Result</h2>
+                    <p>Validation verdict and evaluation details.</p>
+                </div>
+
+                <div id="result-placeholder" class="result-placeholder">
+                    <p>Write a rule and an HTTP request, then run validation.</p>
+                </div>
+
+                <div id="result-content" class="result-content hidden"
+                     aria-live="polite">
+
+                    <div id="result-verdict" class="result-verdict"></div>
+
+                    <div class="result-section">
+                        <h3>Details</h3>
+                        <ul id="result-reasons"></ul>
+                    </div>
+
+                </div>
+            </section>
+
+        </section>
+
+    </main>
+</div>
+
+<script src="{% static 'js/playground.js' %}" defer></script>
+
+</body>
+</html>
