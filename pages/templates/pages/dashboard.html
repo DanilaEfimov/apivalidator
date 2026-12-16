@@ -45,9 +45,12 @@
                     Trusted device
                 </span>
 
-                <a href="{% url 'login' %}" class="logout-link">
-                    Sign out
-                </a>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-link">
+                        Sign out
+                    </button>
+                </form>
             </header>
 
             <section class="dashboard-welcome">

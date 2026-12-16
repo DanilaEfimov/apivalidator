@@ -196,3 +196,16 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+.logout-link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #aaa;
+    font: inherit;
+    cursor: pointer;
+}
+
+.logout-link:hover {
+    color: #e32636;
+}

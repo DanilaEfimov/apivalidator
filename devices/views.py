@@ -1,4 +1,6 @@
+from django.shortcuts import redirect
 from django.template.response import TemplateResponse
+from django.utils import timezone
 from django.views.generic.edit import FormView
 from django.db import transaction
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -13,6 +15,7 @@ from apivalidator.devices.services import (
     approve_trust_request,
     redeem_session
 )
+from apivalidator.devices.models import Device
 
 
 class TrustRequestFormView(FormView):
@@ -115,9 +118,40 @@ class SessionRedeemView(APIView):
             request.session["peer_id"] = str(device.peer_id)
             request.session["device_id"] = str(device.device_id)
             request.session.save()
-            print(dict(request.session.items()))
 
         return Response({
             "verdict": True,
             "message": "session issued"
         })
+
+
+class LogoutView(APIView):
+    """
+    Revoke the current device and terminate its session.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        device_id = request.session.get("device_id")
+
+        if device_id is None:
+            request.session.flush()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        try:
+            device = Device.objects.get(
+                pk=device_id,
+                peer_id=request.user.pk,
+                revoked_at__isnull=True,
+            )
+        except Device.DoesNotExist:
+            request.session.flush()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        device.revoked_at = timezone.now()
+        device.save(update_fields=["revoked_at"])
+
+        request.session.flush()
+
+        return redirect("login")

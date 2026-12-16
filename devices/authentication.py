@@ -21,7 +21,7 @@ class DeviceSessionAuthentication(BaseAuthentication):
         :param request: Incoming HTTP request.
         :return: Authenticated Peer and Device, or None.
         """
-        peer_name = request.session.get("peer_name")
+        peer_name = request.session.get("peer_id")
         device_id = request.session.get("device_id")
 
         # No device session: allow other authentication methods.

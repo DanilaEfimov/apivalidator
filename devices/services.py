@@ -196,7 +196,6 @@ def has_active_session(request) -> bool:
     """
     peer_id = request.session.get("peer_id")
     device_id = request.session.get("device_id")
-    print(dict(request.session.items()))
 
     if peer_id is None or device_id is None:
         return False
