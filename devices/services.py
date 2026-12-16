@@ -184,3 +184,28 @@ def redeem_session(
         request.session_issued_at = timezone.now()
         request.save(update_fields=["session_issued_at"])
         return device, "session issued"
+
+
+def has_active_session(request) -> bool:
+    """
+    Check whether the current browser has a valid device session.
+
+    :param request: incoming HTTP request
+    :return: True if the session belongs to an active Peer and Device
+    """
+    if request.user.is_authorized:
+        return True
+
+    peer_id = request.session.get("peer_id")
+    device_id = request.session.get("device_id")
+    if peer_id is None or device_id is None:
+        return False
+
+    device = Device.objects.select_related("peer").filter(
+        pk=device_id,
+        peer=peer_id,
+        revoked_at__isnull=True,
+        peer__revoked_at__isnull=True,
+    ).first()
+
+    return device is not None
