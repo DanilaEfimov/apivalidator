@@ -92,6 +92,7 @@ form.addEventListener("submit", async (event) => {
         });
 
         const data = await response.json();
+        console.log("CHECK RESPONSE:", data);
 
         if (!response.ok) {
             showError(data);
