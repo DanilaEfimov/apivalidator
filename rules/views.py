@@ -1,5 +1,7 @@
+
 from rest_framework import permissions, viewsets
 
+from apivalidator.common.throttling import PeerScopedRateThrottle
 from apivalidator.rules.models import Rule as RuleModel
 from apivalidator.rules.serializers import RuleSerializer
 
@@ -16,6 +18,9 @@ class RuleViewSet(viewsets.ModelViewSet):
 
     serializer_class = RuleSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    throttle_classes = [PeerScopedRateThrottle]
+    throttle_scope = "rules"
 
     def get_queryset(self):
         """

@@ -2,10 +2,10 @@ from rest_framework import generics, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
+from apivalidator.common.throttling import PeerScopedRateThrottle
 from apivalidator.checks.models import CheckEvent as CheckEventModel
 from apivalidator.checks.serializers import CheckEventSerializer, PlaygroundSerializer
 from apivalidator.checks.services import Checker
-from apivalidator.dsl.parser import parse
 
 __all__ = [
     "CheckEventView",
@@ -22,7 +22,8 @@ class CheckEventView(generics.ListCreateAPIView):
     POST checks a raw http request against the rules of the target and stores the result.
     there is no update or delete: the history is append-only
     """
-
+    throttle_classes = [PeerScopedRateThrottle]
+    throttle_scope = "checks"
     serializer_class = CheckEventSerializer
     permission_classes = [permissions.IsAuthenticated]
 
@@ -55,6 +56,8 @@ class PlaygroundAPIView(APIView):
     """
 
     """
+    throttle_classes = [PeerScopedRateThrottle]
+    throttle_scope = "playground"
 
     def post(self, request):
         """
