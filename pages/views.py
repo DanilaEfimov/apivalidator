@@ -66,3 +66,13 @@ class PlaygroundView(TemplateView):
         if not has_active_session(request):
             return redirect("login")
         return super().dispatch(request, *args, **kwargs)
+
+
+class DevicesView(TemplateView):
+    template_name = "pages/devices.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not has_active_session(request):
+            return redirect("login")
+
+        return super().dispatch(request, *args, **kwargs)

@@ -1,4 +1,4 @@
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
 from django.template.response import TemplateResponse
 from django.utils import timezone
 from django.views.generic.edit import FormView
@@ -9,7 +9,11 @@ from rest_framework.views import APIView
 from rest_framework import status
 
 from apivalidator.devices.forms import TrustRequestForm
-from apivalidator.devices.serializers import TrustRequestApproveSerializer, SessionRedeemSerializer
+from apivalidator.devices.serializers import (
+    TrustRequestApproveSerializer,
+    SessionRedeemSerializer,
+    DeviceSerializer,
+)
 from apivalidator.devices.services import (
     create_trust_request,
     approve_trust_request,
@@ -155,3 +159,45 @@ class LogoutView(APIView):
         request.session.flush()
 
         return redirect("login")
+
+class DeviceListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        devices = Device.objects.filter(
+            peer=request.user,
+            revoked_at__isnull=True,
+        ).order_by("-created_at")
+
+        serializer = DeviceSerializer(
+            devices,
+            many=True,
+            context={"request": request},
+        )
+
+        return Response(serializer.data)
+
+
+class DeviceRevokeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, device_id):
+        device = get_object_or_404(
+            Device,
+            device_id=device_id,
+            peer=request.user,
+            revoked_at__isnull=True,
+        )
+
+        current_device_id = request.session.get("device_id")
+
+        if str(device.device_id) == str(current_device_id):
+            return Response(
+                {"detail": "You cannot revoke the current device here."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        device.revoked_at = timezone.now()
+        device.save(update_fields=["revoked_at"])
+
+        return Response(status=status.HTTP_204_NO_CONTENT)

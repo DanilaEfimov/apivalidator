@@ -1,0 +1,91 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIValidator — Devices</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/devices.css' %}">
+    <script src="{% static 'js/devices.js' %}" defer></script>
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="dashboard-sidebar">
+        <a href="/" class="dashboard-logo">
+            <span>API</span>Validator
+        </a>
+
+        <nav class="dashboard-nav">
+            <span class="nav-heading">WORKSPACE</span>
+
+            <a href="{% url 'dashboard' %}" class="nav-link">Overview</a>
+            <a href="{% url 'rules-page' %}" class="nav-link">Validation Rules</a>
+            <a href="{% url 'playground-page' %}" class="nav-link">Playground</a>
+            <a href="#" class="nav-link">Checks</a>
+            <a href="{% url 'devices-page' %}" class="nav-link active">Devices</a>
+            <a href="#" class="nav-link">Statistics</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            APIVALIDATOR<br>
+            <small>Control panel</small>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <span>
+                <span class="status-indicator">●</span>
+                Trusted device
+            </span>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">Sign out</button>
+            </form>
+        </header>
+
+        <section class="dashboard-welcome">
+            <p class="dashboard-eyebrow">WORKSPACE</p>
+            <h1>Devices</h1>
+            <p class="welcome-description">
+                Manage devices that have access to your account.
+            </p>
+        </section>
+
+        <section class="devices-section">
+            <div class="devices-heading">
+                <div>
+                    <h2>Trusted devices</h2>
+                    <p>Devices authorized to access your account.</p>
+                </div>
+
+                <a href="{% url 'device-register' %}" class="add-device-button">
+                    Add device
+                </a>
+            </div>
+
+            <div id="devices-list" class="devices-list">
+                <p class="devices-message">Loading devices...</p>
+            </div>
+
+            <p id="devices-error" class="devices-error"></p>
+        </section>
+
+        <footer class="dashboard-footer">
+            APIValidator <span>·</span> Control panel
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

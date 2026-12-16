@@ -5,6 +5,8 @@ from apivalidator.devices.views import (
     TrustRequestApproveView,
     SessionRedeemView,
     LogoutView,
+    DeviceListView,
+    DeviceRevokeView,
 )
 
 urlpatterns = [
@@ -12,4 +14,7 @@ urlpatterns = [
     path("redeem/", SessionRedeemView.as_view(), name="device-redeem"),
     path("register/", TrustRequestFormView.as_view(), name="device-register"),
     path("logout/", LogoutView.as_view(), name="logout"),
+
+    path("", DeviceListView.as_view(), name="device-list"),
+    path("<uuid:device_id>/", DeviceRevokeView.as_view(), name="device-revoke"),
 ]

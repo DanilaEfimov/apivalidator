@@ -6,6 +6,7 @@ from apivalidator.pages.views import (
     DashboardView,
     RulesView,
     PlaygroundView,
+    DevicesView,
 )
 
 
@@ -15,4 +16,5 @@ urlpatterns = [
     path("dashboard/", DashboardView.as_view(), name="dashboard"),
     path("dashboard/rules/", RulesView.as_view(), name="rules-page"),
     path("dashboard/playground/", PlaygroundView.as_view(), name="playground-page"),
+    path("dashboard/devices/", DevicesView.as_view(), name="devices-page"),
 ]
