@@ -1,0 +1,125 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIValidator — Checks</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/checks.css' %}">
+    <script src="{% static 'js/checks.js' %}" defer></script>
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="dashboard-sidebar">
+        <a href="/" class="dashboard-logo">
+            <span>API</span>Validator
+        </a>
+
+        <nav class="dashboard-nav">
+            <span class="nav-heading">WORKSPACE</span>
+
+            <a href="{% url 'dashboard' %}" class="nav-link">Overview</a>
+            <a href="{% url 'rules-page' %}" class="nav-link">Validation Rules</a>
+            <a href="{% url 'playground-page' %}" class="nav-link">Playground</a>
+            <a href="{% url 'checks-page' %}" class="nav-link active">Checks</a>
+            <a href="{% url 'devices-page' %}" class="nav-link">Devices</a>
+            <a href="#" class="nav-link">Statistics</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            APIVALIDATOR<br>
+            <small>Control panel</small>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <span>
+                <span class="status-indicator">●</span>
+                Trusted device
+            </span>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">Sign out</button>
+            </form>
+        </header>
+
+        <section class="dashboard-welcome">
+            <p class="dashboard-eyebrow">WORKSPACE</p>
+            <h1>Checks</h1>
+            <p class="welcome-description">
+                Validate an HTTP request against another peer's active rules.
+            </p>
+        </section>
+
+        <section class="checks-section">
+
+            <form id="check-form" class="check-form">
+
+                <div class="form-group">
+                    <label for="target">Target Peer</label>
+                    <input
+                        type="text"
+                        id="target"
+                        name="target"
+                        maxlength="32"
+                        placeholder="Enter peer name"
+                        required
+                    >
+                    <p class="field-description">
+                        Name of the peer whose rules will be used.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="request">HTTP Request</label>
+                    <textarea
+                        id="request"
+                        name="request"
+                        rows="14"
+                        spellcheck="false"
+                        placeholder="GET /api/users HTTP/1.1&#10;Host: example.com&#10;&#10;"
+                        required
+                    ></textarea>
+                    <p class="field-description">
+                        Enter a raw HTTP/1.1 request. Include an empty line after headers.
+                    </p>
+                </div>
+
+                <button type="submit" id="run-check" class="run-check-button">
+                    Run check
+                </button>
+
+            </form>
+
+            <div class="result-section">
+                <div class="result-heading">
+                    <h2>Result</h2>
+                    <span id="result-status">Waiting for request</span>
+                </div>
+
+                <pre id="result-json" class="result-json">{
+  "message": "The result will appear here."
+}</pre>
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            APIValidator <span>·</span> Control panel
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

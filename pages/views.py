@@ -76,3 +76,13 @@ class DevicesView(TemplateView):
             return redirect("login")
 
         return super().dispatch(request, *args, **kwargs)
+
+
+class ChecksView(TemplateView):
+    template_name = "pages/checks.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not has_active_session(request):
+            return redirect("login")
+
+        return super().dispatch(request, *args, **kwargs)

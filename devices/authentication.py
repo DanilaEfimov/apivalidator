@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from rest_framework.authentication import (
     BaseAuthentication,
@@ -49,5 +50,8 @@ class DeviceSessionAuthentication(BaseAuthentication):
 
         # Enforce CSRF protection for session-authenticated requests.
         SessionAuthentication().enforce_csrf(request)
+
+        device.last_used_at = timezone.now()
+        device.save(update_fields=["last_used_at"])
 
         return peer, device
