@@ -112,9 +112,10 @@ class SessionRedeemView(APIView):
                 )
 
             request.session.cycle_key()
-            request.session["peer_name"] = str(device.peer)
+            request.session["peer_id"] = str(device.peer_id)
             request.session["device_id"] = str(device.device_id)
             request.session.save()
+            print(dict(request.session.items()))
 
         return Response({
             "verdict": True,

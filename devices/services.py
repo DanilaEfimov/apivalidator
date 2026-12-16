@@ -6,6 +6,7 @@ import hmac
 from uuid import UUID
 from typing import Optional
 
+from django.contrib.auth.models import AnonymousUser
 from django.db import transaction, IntegrityError
 from django.utils import timezone
 from django.conf import settings
@@ -193,17 +194,16 @@ def has_active_session(request) -> bool:
     :param request: incoming HTTP request
     :return: True if the session belongs to an active Peer and Device
     """
-    if request.user.is_authorized:
-        return True
-
     peer_id = request.session.get("peer_id")
     device_id = request.session.get("device_id")
+    print(dict(request.session.items()))
+
     if peer_id is None or device_id is None:
         return False
 
     device = Device.objects.select_related("peer").filter(
         pk=device_id,
-        peer=peer_id,
+        peer_id=peer_id,
         revoked_at__isnull=True,
         peer__revoked_at__isnull=True,
     ).first()
