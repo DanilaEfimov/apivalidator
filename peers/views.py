@@ -1,7 +1,7 @@
 from django.db.utils import IntegrityError
 from django.template.response import TemplateResponse
 from django.views.generic.edit import FormView
-from rest_framework.exceptions import ValidationError
+from django.core.exceptions import ValidationError
 
 from apivalidator.peers.forms import PeerRegisterForm
 from apivalidator.peers.services import create_peer
