@@ -1,0 +1,374 @@
+/* ==============================
+   RULES PAGE
+   ============================== */
+
+:root {
+    --rules-bg: #0B0B0D;
+    --rules-surface: #1A1A1F;
+    --rules-surface-hover: #222228;
+    --rules-border: #303037;
+    --rules-accent: #E32636;
+    --rules-text: #E8E8EA;
+    --rules-muted: #92929B;
+    --rules-danger: #F05A67;
+    --rules-success: #63C991;
+}
+
+/* Respect the HTML hidden attribute */
+[hidden] {
+    display: none !important;
+}
+
+/* ==============================
+   PAGE LAYOUT
+   ============================== */
+
+.rules-section,
+.rule-editor {
+    width: 100%;
+    margin-top: 36px;
+}
+
+.rules-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.rules-toolbar h2,
+.rule-editor-header h2 {
+    margin: 0;
+    color: var(--rules-text);
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.rules-toolbar p {
+    margin: 8px 0 0;
+    color: var(--rules-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ==============================
+   BUTTONS
+   ============================== */
+
+.rule-primary-button,
+.rule-secondary-button,
+.rule-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.rule-primary-button {
+    border: 1px solid var(--rules-accent);
+    background: var(--rules-accent);
+    color: white;
+}
+
+.rule-primary-button:hover {
+    background: #c91e2d;
+    border-color: #c91e2d;
+}
+
+.rule-secondary-button {
+    border: 1px solid var(--rules-border);
+    background: transparent;
+    color: var(--rules-text);
+}
+
+.rule-secondary-button:hover {
+    background: var(--rules-surface-hover);
+    border-color: #55555f;
+}
+
+.rule-delete-button {
+    border: 1px solid #57252b;
+    background: transparent;
+    color: var(--rules-danger);
+}
+
+.rule-delete-button:hover {
+    background: #35191d;
+    border-color: var(--rules-danger);
+}
+
+.rule-primary-button:disabled,
+.rule-secondary-button:disabled,
+.rule-delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ==============================
+   RULE LIST
+   ============================== */
+
+.rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rule-card {
+    padding: 20px;
+    border: 1px solid var(--rules-border);
+    border-radius: 8px;
+    background: var(--rules-surface);
+    transition: border-color 0.15s ease;
+}
+
+.rule-card:hover {
+    border-color: #484850;
+}
+
+.rule-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.rule-card-header h3 {
+    margin: 0;
+    color: var(--rules-text);
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.rule-status {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.rule-status.active {
+    background: #173527;
+    color: var(--rules-success);
+}
+
+.rule-status.inactive {
+    background: #303037;
+    color: var(--rules-muted);
+}
+
+/* DSL preview */
+
+.rule-source-preview {
+    max-height: 180px;
+    overflow: auto;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--rules-border);
+    border-radius: 5px;
+    background: #101013;
+    color: #D0D0D5;
+    font-family: "JetBrains Mono", "Fira Code", monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.rule-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.rules-placeholder {
+    padding: 28px;
+    border: 1px dashed var(--rules-border);
+    border-radius: 8px;
+    color: var(--rules-muted);
+    text-align: center;
+    font-size: 14px;
+}
+
+/* ==============================
+   EDITOR
+   ============================== */
+
+.rule-editor {
+    padding: 24px;
+    border: 1px solid var(--rules-border);
+    border-radius: 8px;
+    background: var(--rules-surface);
+}
+
+.rule-editor-header {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rules-border);
+}
+
+#rule-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.rule-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.rule-form-field > label {
+    color: var(--rules-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.rule-form-field input[type="text"],
+.rule-form-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid var(--rules-border);
+    border-radius: 5px;
+    outline: none;
+    background: #101013;
+    color: var(--rules-text);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.15s ease;
+}
+
+.rule-form-field input[type="text"]:focus,
+.rule-form-field textarea:focus {
+    border-color: var(--rules-accent);
+}
+
+.rule-form-field input::placeholder,
+.rule-form-field textarea::placeholder {
+    color: #65656E;
+}
+
+.rule-form-field textarea {
+    min-height: 220px;
+    resize: vertical;
+    font-family: "JetBrains Mono", "Fira Code", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    tab-size: 4;
+}
+
+/* Active checkbox */
+
+.rule-active-field {
+    flex-direction: row;
+    align-items: center;
+}
+
+.rule-active-field label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.rule-active-field input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--rules-accent);
+    cursor: pointer;
+}
+
+/* ==============================
+   ERRORS
+   ============================== */
+
+.rules-error {
+    margin: 16px 0;
+    padding: 12px 14px;
+    border: 1px solid #65262e;
+    border-radius: 5px;
+    background: #2A1519;
+    color: var(--rules-danger);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.field-error {
+    color: var(--rules-danger);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ==============================
+   FORM ACTIONS
+   ============================== */
+
+.rule-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rules-border);
+}
+
+/* ==============================
+   RESPONSIVE
+   ============================== */
+
+@media (max-width: 700px) {
+    .rules-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .rules-toolbar .rule-primary-button {
+        width: 100%;
+    }
+
+    .rule-editor {
+        padding: 18px;
+    }
+
+    .rule-card {
+        padding: 16px;
+    }
+
+    .rule-card-header {
+        align-items: flex-start;
+    }
+
+    .rule-card-footer {
+        flex-wrap: wrap;
+    }
+
+    .rule-card-footer button {
+        flex: 1;
+    }
+
+    .rule-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

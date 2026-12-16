@@ -1,3 +1,6 @@
+from typing import Any
+
+from django.http import HttpRequest, HttpResponseBase
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.views.generic import TemplateView
@@ -23,10 +26,7 @@ class LoginView(View):
         if has_active_session(request):
             return redirect("dashboard")
 
-        return TemplateResponse(
-            request=request,
-            template="devices/register.html",
-        )
+        return redirect("device-register")
 
 
 class DashboardView(TemplateView):
@@ -40,3 +40,17 @@ class DashboardView(TemplateView):
             return redirect("login")
 
         return super().dispatch(request)
+
+
+class RulesView(TemplateView):
+    """
+    Display the validation rules management page.
+    """
+
+    template_name = "pages/rules.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not has_active_session(request):
+            return redirect("login")
+
+        return super().dispatch(request, *args, **kwargs)

@@ -1,0 +1,209 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIValidator — Validation Rules</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/rules.css' %}">
+</head>
+<body>
+
+    <div class="dashboard">
+
+        <aside class="dashboard-sidebar">
+
+            <a href="/" class="dashboard-logo">
+                <span>API</span>Validator
+            </a>
+
+            <nav class="dashboard-nav">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="{% url 'dashboard' %}" class="nav-link">
+                    Overview
+                </a>
+
+                <a href="{% url 'rules-page' %}" class="nav-link active">
+                    Validation Rules
+                </a>
+
+                <a href="#" class="nav-link">Playground</a>
+                <a href="#" class="nav-link">Devices</a>
+                <a href="#" class="nav-link">Statistics</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                APIVALIDATOR<br>
+                <small>Control panel</small>
+            </div>
+
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+                <span>
+                    <span class="status-indicator">●</span>
+                    Trusted device
+                </span>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-link">
+                        Sign out
+                    </button>
+                </form>
+            </header>
+
+            <section class="dashboard-welcome">
+                <p class="dashboard-eyebrow">WORKSPACE / RULES</p>
+
+                <h1>Validation Rules</h1>
+
+                <p class="welcome-description">
+                    Create and manage your API validation rules.
+                </p>
+            </section>
+
+            <section class="rules-section">
+
+                <div class="rules-toolbar">
+                    <div>
+                        <h2>Your rules</h2>
+                        <p>Manage your validation rules and their status.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="create-rule-button"
+                        class="rule-primary-button"
+                    >
+                        + New rule
+                    </button>
+                </div>
+
+                <div
+                    id="rules-error"
+                    class="rules-error"
+                    role="alert"
+                    hidden
+                ></div>
+
+                <div
+                    id="rules-list"
+                    class="rules-list"
+                >
+                    <p class="rules-placeholder">
+                        Loading rules...
+                    </p>
+                </div>
+
+            </section>
+
+            <section
+                id="rule-editor"
+                class="rule-editor"
+                hidden
+            >
+
+                <div class="rule-editor-header">
+                    <h2 id="rule-editor-title">Create rule</h2>
+                </div>
+
+                <form id="rule-form">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        id="rule-id"
+                        name="id"
+                    >
+
+                    <div class="rule-form-field">
+                        <label for="rule-name">Rule name</label>
+
+                        <input
+                            type="text"
+                            id="rule-name"
+                            name="name"
+                            maxlength="64"
+                            required
+                            placeholder="MyValidationRule"
+                        >
+
+                        <small class="field-error" id="rule-name-error"></small>
+                    </div>
+
+                    <div class="rule-form-field">
+                        <label for="rule-source">DSL source</label>
+
+                        <textarea
+                            id="rule-source"
+                            name="source"
+                            rows="12"
+                            required
+                            placeholder="Enter your validation rule..."
+                        ></textarea>
+
+                        <small class="field-error" id="rule-source-error"></small>
+                    </div>
+
+                    <div class="rule-form-field rule-active-field">
+                        <label for="rule-active">
+                            <input
+                                type="checkbox"
+                                id="rule-active"
+                                name="is_active"
+                                checked
+                            >
+                            Active
+                        </label>
+                    </div>
+
+                    <div
+                        id="rule-form-error"
+                        class="rules-error"
+                        role="alert"
+                        hidden
+                    ></div>
+
+                    <div class="rule-form-actions">
+                        <button
+                            type="submit"
+                            class="rule-primary-button"
+                            id="save-rule-button"
+                        >
+                            Save rule
+                        </button>
+
+                        <button
+                            type="button"
+                            class="rule-secondary-button"
+                            id="cancel-rule-button"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                APIValidator <span>·</span> Control panel
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="{% static 'js/rule-crud.js' %}" defer></script>
+
+</body>
+</html>

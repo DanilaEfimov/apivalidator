@@ -28,9 +28,11 @@ class Device(models.Model):
 
         """
         constraints = [
-            models.constraints.UniqueConstraint(
-                fields=["peer", "name"], name="device_peer_name_unique"
-            ),
+            models.UniqueConstraint(
+                fields=["peer", "name"],
+                condition=models.Q(revoked_at__isnull=True),
+                name="unique_active_device_name_per_peer",
+            )
         ]
 
 
