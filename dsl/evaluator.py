@@ -683,7 +683,12 @@ class Evaluator:
         """
         verdict = self.resolve_expression(expr.expression, req)
         satisfied = verdict.satisfied
-        return Verdict(satisfied=not satisfied, what=[] if not satisfied else verdict.what)
+        return Verdict(
+            satisfied=not satisfied,
+            what=[] if not satisfied else [
+                "negation failed: inner expression evaluated to true"
+            ]
+        )
 
     def and_expr(self, expr: AndExpr, req: Request) -> Verdict:
         """
@@ -734,7 +739,12 @@ class Evaluator:
             resolved = self.resolver.resolve_unary(comp, req)
             if not isinstance(resolved, Bool):
                 raise DslComparisonError(f"invalid expression type: {type(resolved).__name__}")
-            return Verdict(satisfied=resolved.value)
+            return Verdict(
+                satisfied=resolved.value,
+                what=None if resolved.value else [
+                    "boolean expression evaluated to false"
+                ]
+            )
         else:
             return self.resolver.resolve_binary(comp, req)
 
