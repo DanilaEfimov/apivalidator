@@ -1,27 +1,48 @@
-
 # apivalidator
 
-An API request validation service based on a domain-specific language (DSL).
+An API request validation service built around peer-owned rules and a domain-specific language (DSL).
 
-The service allows independent peers to define rules for HTTP requests and validate requests against rules owned by other peers. Each peer operates under its own API key and manages its own set of validation rules.
+APIValidator parses raw HTTP/1.1 requests and evaluates them against the active rules of a target peer. A peer can manage its own rules, submit checks against other peers, and inspect the history of checks it has requested. Each check stores the result together with a snapshot of the rules used during evaluation.
 
-A validation check consists of submitting a raw HTTP request and specifying the peer whose rules should be applied. The service evaluates the request, returns the result, and stores a record of the check.
+<p align="center">
+  <img src="screenshots/control_your_api.png" alt="Control your API" width="49%">
+  <img src="screenshots/your_devices_your_rules.png" alt="Your devices, your rules" width="49%">
+</p>
 
-## Features
+## Capabilities
 
-- **API key authentication.** Each peer has its own API key. Secrets are stored as hashes and are not retained in plain text.
-- **Peer isolation.** Peers can manage their own rules and access their own check history.
-- **Rule definition through DSL.** Validation logic is expressed as named predicates rather than hardcoded application logic.
-- **Raw HTTP request parsing.** The service accepts HTTP/1.1 requests as input and extracts their method, path, headers, query parameters, and body.
-- **JSON body support.** Rules can inspect individual fields in JSON request bodies, including nested objects.
-- **Validation history.** Each submitted check is stored along with its result and a snapshot of the rules used during evaluation.
-- **Resource limits.** Limits are applied to request size, rule size, recursion depth, and evaluation time.
+- **Peer authentication.** API clients authenticate with individual API keys; only keyed hashes of key secrets are stored.
+- **Peer isolation.** Rule ownership and check history are scoped to the requesting peer.
+- **DSL-based rules.** Validation conditions are defined as named predicates and evaluated against parsed request data.
+- **HTTP request parsing.** The service accepts raw HTTP/1.1 messages and extracts the method, path, headers, query parameters, and JSON body.
+- **Check history.** Each validation attempt stores its result and a snapshot of the active rules used.
+- **Trusted devices.** Browser access is granted through a device approval and session-redemption flow.
+- **Resource controls.** Request size, rule size, evaluator depth, regular-expression time, evaluation time, and scoped request rates are limited.
+
+## Overview
+
+The project separates the identity of an API client from the browser devices used to access its web interface:
+
+- A **peer** is an API client. It owns validation rules and is identified by an API key.
+- A **rule** is a named set of predicates expressed in the DSL.
+- A **check** is a request from one peer to validate an HTTP message against another peer's active rules.
+- A **device** is a trusted browser associated with a peer. It can obtain a session for the web interface after an approval flow.
+
+A peer cannot submit a check against its own rules. Rule ownership and check history are scoped to the requesting peer.
+
+## Interaction model
+
+The service interaction consists of peer registration, rule definition, and cross-peer request validation. The diagram summarizes this flow at a high level; it is not an installation or API reference.
+
+<p align="center">
+  <img src="screenshots/usage_steps.png" alt="High-level APIValidator interaction flow" width="88%">
+</p>
 
 ## Requirements
 
 - Python 3.12+
 - Django 5.2+
-- Django REST Framework
+- Django REST Framework 3.16+
 
 The complete dependency lists are available in `requirements.txt` and `requirements-dev.txt`.
 
@@ -29,174 +50,186 @@ The complete dependency lists are available in `requirements.txt` and `requireme
 
 Clone the repository and install the dependencies:
 
-    git clone https://github.com/DanilaEfimov/apivalidator.git
-    cd apivalidator
+```bash
+git clone https://github.com/DanilaEfimov/apivalidator.git
+cd apivalidator
 
-    python -m venv .venv
-    source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+```
 
-    pip install -r requirements-dev.txt
+Create a `.env` file in the project root and set the required values:
 
-Apply database migrations:
+```dotenv
+SECRET_KEY=replace-with-a-long-random-value
+API_KEY_PEPPER=replace-with-a-separate-long-random-value
+```
 
-    python manage.py migrate
+`SECRET_KEY` is used by Django and by the device confirmation-code hashing function. `API_KEY_PEPPER` is used when hashing API key secrets. It must remain stable: changing it invalidates previously issued API keys.
 
-Start the development server:
+Apply database migrations and start the development server:
 
-    python manage.py runserver
+```bash
+python manage.py migrate
+python manage.py runserver
+```
 
-By default, the API will be available at `http://127.0.0.1:8000`.
+The development server is available at `http://127.0.0.1:8000/` by default. The supplied settings are intended for local development; review the Django security settings before deploying the service.
 
-Configure the environment variables required by the application before starting the server.
+## Peers and authentication
 
-## Peers
+A peer represents an API client, not an individual human user. Create one using the management command:
 
-A peer represents an API client that can define validation rules and submit checks. Each peer has an independent identity and authentication credentials.
+```bash
+python manage.py create_peer <peer_name>
+```
 
-Create a peer using the management command:
+The command generates an API key in the form:
 
-    python manage.py create_peer <peer_name>
+```text
+<prefix>:<secret>
+```
 
-The command generates an API key in the following format:
+The complete key is displayed once. Only a keyed hash of the secret is stored. The key must be supplied in the `AV-API-Key` header when calling authenticated API endpoints:
 
-    <prefix>:<secret>
+```http
+AV-API-Key: <prefix>:<secret>
+```
 
-The secret is displayed only once. The application stores its hash, so the original secret cannot be retrieved later.
+Peers are isolated from one another. A peer can create, retrieve, update, and delete its own rules and list the checks it has submitted. It can submit a check against another peer's rules, but cannot use its own rules as the target.
 
-Include the API key in requests using the `AV-API-Key` header:
+## Devices and browser sessions
 
-    AV-API-Key: <prefix>:<secret>
+A device represents a browser trusted by a peer. Device registration uses an approval flow rather than treating a browser as a separate peer:
 
-Peers are isolated from one another: a peer can manage its own rules and inspect its own submitted checks. It can also submit a check against another peer's rules, but cannot validate a request against its own rules.
+1. The browser creates a device registration request and receives a confirmation code.
+2. An already authorized peer approves the request through the device approval endpoint.
+3. The requesting browser redeems the approved request using its browser secret and receives a session.
+
+Confirmation codes are six digits. Trust requests expire after five minutes, and an approved request can issue a browser session only once. Device and peer revocation prevent the corresponding device session from authenticating.
+
+The browser interface provides the landing page, peer registration form, device registration form, and a session-protected dashboard. The API key remains the credential for peer-to-peer API access; a trusted-device session is used for browser access.
 
 ## API
 
-The API is organized around two main resources: rules and checks.
-
-Rules describe the conditions that incoming requests must satisfy. Checks represent individual validation attempts made against another peer's rules.
+The API endpoints are grouped under `/api`. All API endpoints that require peer authentication accept the `AV-API-Key` header.
 
 ### Rules
 
-Rules belong to the authenticated peer. The rules endpoint provides operations for creating, retrieving, updating, and deleting them.
+Rules belong to the authenticated peer. The rules endpoint provides the following operations:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/rules` | List the authenticated peer's rules |
-| POST | `/rules` | Create a rule |
-| GET | `/rules/{id}` | Retrieve a rule |
-| PUT | `/rules/{id}` | Replace a rule |
-| PATCH | `/rules/{id}` | Partially update a rule |
-| DELETE | `/rules/{id}` | Delete a rule |
+| `GET` | `/api/rules` | List the authenticated peer's rules |
+| `POST` | `/api/rules` | Create a rule |
+| `GET` | `/api/rules/{id}` | Retrieve a rule |
+| `PUT` | `/api/rules/{id}` | Replace a rule |
+| `PATCH` | `/api/rules/{id}` | Partially update a rule |
+| `DELETE` | `/api/rules/{id}` | Delete a rule |
 
-A rule contains a name and a DSL expression. Rules can be activated or deactivated without deleting them. Only active rules participate in validation.
+A rule contains a name, a DSL source, and an `is_active` flag. Inactive rules are retained but are not used during checks.
 
 ### Checks
 
-The checks endpoint is used to submit HTTP requests for validation and retrieve the history of previous checks.
+Checks are append-only records of validation attempts initiated by the authenticated peer.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/checks` | List checks submitted by the authenticated peer |
-| POST | `/checks` | Validate a request against another peer's rules |
+| `GET` | `/api/checks` | List checks submitted by the authenticated peer |
+| `POST` | `/api/checks` | Validate a raw HTTP request against another peer's rules |
 
-A check request specifies the target peer and contains the raw HTTP request as a string.
+A check request contains the target peer and the raw HTTP message to evaluate:
 
-Example:
+```bash
+curl -X POST http://127.0.0.1:8000/api/checks \
+  -H 'AV-API-Key: <your-api-key>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "target": "peer_name",
+    "request": "GET /v1/items HTTP/1.1\r\nHost: example.test\r\n\r\n"
+  }'
+```
 
-    curl -X POST http://127.0.0.1:8000/checks \
-      -H "AV-API-Key: <your-api-key>" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "target": "peer_name",
-        "request": "GET /api/items HTTP/1.1\r\nHost: example.com\r\n\r\n"
-      }'
+The `request` field contains the HTTP message being validated. It is not a second request to APIValidator. The `target` must identify a peer other than the authenticated requester.
 
-The `request` field contains the HTTP message to be parsed and evaluated. It is not a separate API request to the service: it is the input that the service validates.
+The response includes the target, verdict, reason, rule snapshot, and submitted request. The snapshot contains the DSL sources of the active rules used for the check. It remains attached to the history record if those rules are later changed or deleted.
 
-The response contains:
+### Playground
 
-- `target` — the peer whose rules were evaluated.
-- `verdict` — the validation result.
-- `reason` — additional information about the result.
-- `snapshot` — the rules used during validation.
-- `request` — the submitted HTTP request.
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/playground` | Evaluate a rule against a raw HTTP request without creating a check-history record |
 
-Check history is append-only. Each check stores a snapshot of the rules used during its evaluation. This makes it possible to inspect the conditions that produced a particular result even if the original rules are modified or deleted later.
+The playground uses the request parser and DSL evaluator, but does not append a `CheckEvent` to the peer's check history.
 
-## DSL
+### Device endpoints
 
-The validation logic is defined using a small domain-specific language. A rule consists of named predicates, each describing one condition that the request must satisfy.
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/devices/approve/` | Approve a device registration request; requires peer authentication |
+| `POST` | `/api/devices/redeem/` | Redeem an approved request and issue a browser session |
+| `GET`, `POST` | `/api/devices/register/` | Open and submit the browser device registration form |
 
-General syntax:
+## Domain-specific language
 
-    rule_name := predicate_name: expression, predicate_name: expression
+A rule consists of an identifier followed by one or more named predicates:
 
-A rule starts with an identifier followed by `:=`. It contains one or more predicates separated by commas. Each predicate has its own identifier and an expression.
+```text
+rule_name := predicate_name: expression, predicate_name: expression
+```
 
-All predicates in a rule must evaluate successfully for the rule to pass. Named predicates make rules easier to read and help identify which condition is responsible for a failed validation.
+Every predicate must be satisfied for the rule to pass. Predicates are evaluated in declaration order; evaluation stops at the first failed predicate. The predicate name is included in the rule source to make the condition responsible for a failure identifiable.
 
 ### Request fields
-
-The DSL provides access to the main components of an HTTP request:
 
 | Field | Description |
 |---|---|
 | `method` | HTTP method, such as `GET`, `POST`, or `DELETE` |
-| `path` | Request path |
-| `query` | Query parameters |
-| `body` | Request body |
-| `body.field` | A field in a JSON request body |
-| `body.user.id` | A nested field in a JSON request body |
-
-Nested access is supported for body fields. The `method`, `path`, and `query` fields are accessed directly.
-
-HTTP headers are retrieved using the `header()` function:
-
-    header("Content-Type")
-    header("Authorization")
+| `path` | Request path, excluding the query string |
+| `query` | Parsed query parameters |
+| `body` | Parsed JSON request body |
+| `body.field` | A field in a JSON object |
+| `body.user.id` | A nested field in a JSON object |
+| `header(name)` | Retrieve an HTTP header by name; lookup is case-insensitive |
 
 ### Operators
-
-The language supports comparison, membership, string, regular expression, and logical operators.
 
 | Category | Operators | Purpose |
 |---|---|---|
 | Equality | `==`, `!=` | Compare values |
-| Numeric comparison | `>`, `<`, `>=`, `<=` | Compare numeric values |
-| Membership | `in` | Check whether a value belongs to a list |
-| String | `starts_with` | Check whether a string starts with a given prefix |
-| Regular expressions | `matches` | Match a string against a regular expression |
+| Ordering | `>`, `<`, `>=`, `<=` | Compare numbers or strings of the same type |
+| Membership | `in` | Check whether a value belongs to a literal list |
+| String | `starts_with` | Check a string prefix |
+| Regular expression | `matches` | Match a string against a regular expression |
 | Logical | `and`, `or`, `not` | Combine or negate conditions |
 
 The `in` operator accepts a list of literals:
 
-    body.role in ["reader", "editor", "admin"]
+```text
+body.role in ["reader", "editor", "admin"]
+```
 
-The `starts_with` operator compares string prefixes:
+String and regular-expression checks can be written as:
 
-    path starts_with "/v1/"
+```text
+path starts_with "/v1/"
+body.email matches "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+```
 
-The `matches` operator accepts a regular expression as a string:
-
-    body.email matches "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
-
-Use `^` and `$` when the expression should match the entire string rather than only its beginning.
+`matches` uses match-from-the-start semantics. Use `^` and `$` when the entire string must match the expression.
 
 ### Logical expressions
 
-Predicates can contain logical expressions. The language supports `and`, `or`, and `not`, as well as parentheses for grouping.
+The language supports `and`, `or`, and `not`, as well as parentheses:
 
-For example:
+```text
+method == "POST" and (path == "/v1/users" or path == "/v1/accounts")
+```
 
-    method == "POST" and (path == "/v1/users" or path == "/v1/accounts")
-
-Operator precedence follows the order `not`, `and`, `or`. Parentheses can be used to make the intended grouping explicit.
-
-Logical expressions evaluate all their operands. They do not use short-circuit evaluation, so an expression should not rely on one condition to prevent an error in another.
+Operator precedence is `not`, then `and`, then `or`. Logical operators evaluate all operands; they do not short-circuit. A presence check therefore does not prevent another operand from being evaluated.
 
 ### Functions
-
-The DSL provides functions for accessing and processing request data.
 
 | Function | Description |
 |---|---|
@@ -208,67 +241,63 @@ The DSL provides functions for accessing and processing request data.
 
 Examples:
 
-    exists(header("Authorization"))
+```text
+exists(header("Authorization"))
+lower(body.role) == "admin"
+len(body.username) >= 3
+int(body.page) > 0
+```
 
-    lower(body.role) == "admin"
+Missing values do not satisfy ordinary comparisons. Use `exists()` to test whether a value is present. Function arguments and comparison operands are type-checked; unsupported combinations produce evaluation errors rather than implicit coercions.
 
-    len(body.username) >= 3
+### Example rule
 
-    int(body.page) > 0
+```text
+create_user :=
+    method: method == "POST",
+    endpoint: path == "/v1/users",
+    content_type: lower(header("Content-Type")) == "application/json",
+    authorization: exists(header("Authorization")),
+    username_length: len(body.username) >= 3 and len(body.username) <= 32,
+    role: body.role in ["reader", "editor", "admin"],
+    active: body.active == True
+```
 
-Function arguments are evaluated before the function is called. Functions also enforce their expected argument types, so values should be checked and used according to their intended types.
-
-### Example
-
-The following rule describes validation conditions for a user creation request:
-
-    create_user :=
-        method: method == "POST",
-        endpoint: path == "/v1/users",
-        content_type: lower(header("Content-Type")) == "application/json",
-        authorization: exists(header("Authorization")),
-        username_length: len(body.username) >= 3 and len(body.username) <= 32,
-        email: body.email matches "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$",
-        role: body.role in ["reader", "editor", "admin"],
-        active: body.active == True
-
-This rule combines several language features:
-
-- HTTP method and path comparisons.
-- Header retrieval and string normalization.
-- Presence checks for request headers.
-- Length constraints for string fields.
-- Regular expression matching.
-- Membership checks against a list of allowed values.
-- Boolean comparisons.
-
-The example assumes that the required headers and body fields are present and have the expected types.
-
-Missing request values do not satisfy ordinary comparisons. Use `exists()` when the presence of a value must be checked explicitly. Note that logical operators do not short-circuit: a presence check does not prevent another operand in the same expression from being evaluated.
+This rule checks the request method and path, the content type and authorization headers, the username length, the allowed role values, and a boolean body field. It assumes that the required values are present and have the expected types.
 
 ## Resource limits
 
-The service applies resource limits to prevent excessively large inputs and expensive evaluations.
+The parser and evaluator apply limits to input size and evaluation cost.
 
 | Resource | Limit |
 |---|---:|
-| Request length | 1024 characters |
-| Rule length | 512 characters |
-| Maximum recursion depth | 8 |
-| Regex timeout | 1000 ms |
-| Evaluation timeout | 3000 ms |
+| Raw HTTP request length | 1024 characters |
+| DSL rule source length | 512 characters |
+| Maximum evaluator recursion depth | 8 levels |
+| Regular-expression timeout | 1000 ms |
+| Evaluation time budget | 3000 ms |
 
-These limits constrain the amount of work performed while parsing and evaluating user-provided input.
+## Rate limiting
+
+The configured per-scope rates are:
+
+| Scope | Rate |
+|---|---:|
+| `checks` | 60 requests/minute |
+| `playground` | 20 requests/minute |
+| `rules` | 30 requests/minute |
+
+The peer-scoped throttle identifies authenticated requests by peer identity. Anonymous requests use the client IP address as the throttle identity.
 
 ## Tests
 
-Run the test suite using pytest:
+Run the test suite from the project root:
 
-    pytest
+```bash
+python -m pytest
+```
 
-The project uses pytest, pytest-django, and Hypothesis.
-
-The tests cover the main application components, including request parsing, rule evaluation, serialization, models, and API views.
+The test dependencies are listed in `requirements-dev.txt`. The suite covers the DSL parser and evaluator, resource limits, peer authentication, models, serializers, and API views.
 
 ## License
 
