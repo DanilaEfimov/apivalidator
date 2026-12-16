@@ -27,3 +27,16 @@ class LoginView(View):
             request=request,
             template="devices/register.html",
         )
+
+
+class DashboardView(TemplateView):
+    """
+
+    """
+    template_name = "pages/dashboard.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not has_active_session(request):
+            return redirect("login")
+
+        return super().dispatch(request)

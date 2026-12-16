@@ -35,10 +35,8 @@ TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [BASE_DIR / "templates"],
-        "APP_DIRS": True,    # searching in the nested apps templte/ dirs
-        "OPTIONS": {
-            #...
-        }
+        "APP_DIRS": True,
+        "OPTIONS": {}
     }
 ]
 

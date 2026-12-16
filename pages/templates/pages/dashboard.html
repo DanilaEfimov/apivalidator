@@ -1,0 +1,142 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIValidator — Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+    <div class="dashboard">
+
+        <aside class="dashboard-sidebar">
+
+            <a href="/" class="dashboard-logo">
+                <span>API</span>Validator
+            </a>
+
+            <nav class="dashboard-nav">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="#" class="nav-link active">Overview</a>
+                <a href="#" class="nav-link">Validation Rules</a>
+                <a href="#" class="nav-link">Playground</a>
+                <a href="#" class="nav-link">Devices</a>
+                <a href="#" class="nav-link">Statistics</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                APIVALIDATOR<br>
+                <small>Control panel</small>
+            </div>
+
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+                <span>
+                    <span class="status-indicator">●</span>
+                    Trusted device
+                </span>
+
+                <a href="{% url 'login' %}" class="logout-link">
+                    Sign out
+                </a>
+            </header>
+
+            <section class="dashboard-welcome">
+                <p class="dashboard-eyebrow">OVERVIEW</p>
+
+                <h1>Dashboard</h1>
+
+                <p class="welcome-description">
+                    Manage your API validation environment.
+                </p>
+            </section>
+
+            <section class="dashboard-section">
+
+                <h2>Workspace</h2>
+
+                <div class="dashboard-grid">
+
+                    <a href="#" class="dashboard-card">
+                        <div class="card-top">
+                            <span class="card-number">01</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+
+                        <h3>Validation Rules</h3>
+
+                        <p>
+                            Create, edit and manage your validation rules.
+                        </p>
+
+                        <span class="card-action">Manage rules →</span>
+                    </a>
+
+                    <a href="#" class="dashboard-card">
+                        <div class="card-top">
+                            <span class="card-number">02</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+
+                        <h3>Playground</h3>
+
+                        <p>
+                            Test validation rules against custom input data.
+                        </p>
+
+                        <span class="card-action">Open playground →</span>
+                    </a>
+
+                    <a href="#" class="dashboard-card">
+                        <div class="card-top">
+                            <span class="card-number">03</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+
+                        <h3>Devices</h3>
+
+                        <p>
+                            View and manage your trusted devices.
+                        </p>
+
+                        <span class="card-action">Manage devices →</span>
+                    </a>
+
+                    <a href="#" class="dashboard-card">
+                        <div class="card-top">
+                            <span class="card-number">04</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+
+                        <h3>Statistics</h3>
+
+                        <p>
+                            View information about your validation environment.
+                        </p>
+
+                        <span class="card-action">View statistics →</span>
+                    </a>
+
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                APIValidator <span>·</span> Control panel
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
