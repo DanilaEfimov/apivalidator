@@ -17,16 +17,37 @@
 <div class="dashboard">
 
     <aside class="dashboard-sidebar">
-        <div class="sidebar-header">
-            <h2>APIValidator</h2>
-        </div>
 
-        <nav class="sidebar-nav">
-            <a href="{% url 'dashboard' %}">Dashboard</a>
-            <a href="{% url 'rules-page' %}">Rules</a>
-            <a href="{% url 'playground-page' %}" class="active">Playground</a>
-        </nav>
-    </aside>
+            <a href="/" class="dashboard-logo">
+                <span>API</span>Validator
+            </a>
+
+            <nav class="dashboard-nav">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="{% url 'dashboard' %}" class="nav-link">
+                    Overview
+                </a>
+
+                <a href="{% url 'rules-page' %}" class="nav-link">
+                    Validation Rules
+                </a>
+
+                <a href="{% url 'playground-page' %}" class="nav-link active">
+                    Playground
+                </a>
+
+                <a href="#" class="nav-link">Checks</a>
+                <a href="#" class="nav-link">Devices</a>
+                <a href="#" class="nav-link">Statistics</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                APIVALIDATOR<br>
+                <small>Control panel</small>
+            </div>
+
+        </aside>
 
     <main class="dashboard-main">
 

@@ -51,3 +51,11 @@ class CheckEventSerializer(serializers.ModelSerializer):
         except (ValueError, h11.ProtocolError) as e:
             raise serializers.ValidationError(f"invalid http request: {e}")
         return value
+
+
+class PlaygroundSerializer(serializers.Serializer):
+    """
+
+    """
+    source = serializers.CharField(trim_whitespace=False)
+    request = serializers.CharField(trim_whitespace=False)

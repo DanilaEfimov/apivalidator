@@ -1,12 +1,18 @@
 from rest_framework import generics, permissions
+from rest_framework.views import APIView
+from rest_framework.response import Response
 
 from apivalidator.checks.models import CheckEvent as CheckEventModel
-from apivalidator.checks.serializers import CheckEventSerializer
+from apivalidator.checks.serializers import CheckEventSerializer, PlaygroundSerializer
 from apivalidator.checks.services import Checker
+from apivalidator.dsl.parser import parse
 
 __all__ = [
     "CheckEventView",
+    "PlaygroundAPIView",
 ]
+
+from apivalidator.dsl.parser import DslSyntaxError
 
 
 class CheckEventView(generics.ListCreateAPIView):
@@ -43,3 +49,35 @@ class CheckEventView(generics.ListCreateAPIView):
             reason=result.verdict.what,
             snapshot=result.snapshot,
         )
+
+
+class PlaygroundAPIView(APIView):
+    """
+
+    """
+
+    def post(self, request):
+        """
+
+        :param request:
+        :return:
+        """
+        serializer = PlaygroundSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            source = serializer.validated_data["source"]
+            raw = serializer.validated_data["request"]
+            print(repr(raw))
+            dsl_request = Checker.parse_raw_http(raw)
+
+            result = Checker.dry_run(source, dsl_request)
+            return Response({
+                "verdict": result.verdict.satisfied,
+                "reason": result.verdict.what,
+            })
+        except (ValueError, DslSyntaxError) as e:
+            return Response({
+                "verdict": False,
+                "reason": str(e),
+            })

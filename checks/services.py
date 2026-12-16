@@ -9,6 +9,7 @@ from apivalidator.dsl.evaluator import _MISSING, Verdict, Request as DslRequest
 from apivalidator.rules.models import Rule as RuleModel
 from apivalidator.dsl.evaluator import Evaluator
 from apivalidator.dsl.parser import parse
+from apivalidator.dsl.dslast import Rule as DslRule
 
 
 @dataclass
@@ -79,5 +80,24 @@ class Checker:
                 return CheckResponse(verdict=verdict, snapshot=snapshot)
         return CheckResponse(
             verdict=Verdict(satisfied=True, what=["all rules are satisfied"]),
+            snapshot=snapshot
+        )
+
+    @staticmethod
+    def dry_run(source: str, request: DslRequest) -> CheckResponse:
+        """
+
+        :param source:
+        :param request:
+        :return:
+        """
+        evaluator = Evaluator()
+        rule = parse(source)
+        verdict = evaluator.evaluate(rule=rule, req=request)
+        snapshot = [source]
+        if not verdict.satisfied:
+            return CheckResponse(verdict=verdict, snapshot=snapshot)
+        return CheckResponse(
+            verdict=Verdict(satisfied=True, what=["rule is satisfied"]),
             snapshot=snapshot
         )
